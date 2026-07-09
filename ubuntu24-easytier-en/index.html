@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 编程双子星 · 星际纪元档案</title>
+<style>
+  :root{
+    --bg:#04060f;
+    --bg2:#0a1230;
+    --cyan:#00f0ff;
+    --magenta:#ff2bd6;
+    --gold:#ffd166;
+    --text:#cfe9ff;
+    --dim:#6a86b8;
+    --panel:rgba(10,20,55,.55);
+    --border:rgba(0,240,255,.25);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255,43,214,.12), transparent 40%),
+      radial-gradient(ellipse at 80% 30%, rgba(0,240,255,.12), transparent 45%),
+      radial-gradient(ellipse at 50% 100%, rgba(255,209,102,.08), transparent 50%),
+      linear-gradient(180deg,var(--bg) 0%, var(--bg2) 100%);
+    color:var(--text);
+    overflow-x:hidden;
+    line-height:1.7;
+    min-height:100vh;
+  }
+  /* 星空 */
+  #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .scan{
+    position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(0,240,255,.03) 0 1px, transparent 1px 3px);
+    mix-blend-mode:screen;
+  }
+  .wrap{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:60px 24px 120px}
+
+  /* 顶部 */
+  header{text-align:center;margin-bottom:70px;position:relative}
+  .badge{
+    display:inline-block;padding:6px 16px;border:1px solid var(--border);
+    border-radius:30px;font-size:12px;letter-spacing:4px;color:var(--cyan);
+    background:rgba(0,240,255,.05);text-transform:uppercase;margin-bottom:24px;
+    animation:pulse 3s infinite;
+  }
+  @keyframes pulse{50%{box-shadow:0 0 25px rgba(0,240,255,.4)}}
+  h1{
+    font-size:clamp(34px,6vw,68px);
+    font-weight:800;letter-spacing:2px;
+    background:linear-gradient(90deg,var(--cyan),var(--magenta),var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin-bottom:16px;
+  }
+  header p{color:var(--dim);max-width:680px;margin:0 auto;font-size:16px}
+  .glitch{position:relative}
+  .glitch::before,.glitch::after{
+    content:attr(data-text);position:absolute;left:0;top:0;width:100%;
+    background:transparent;
+  }
+  .glitch::before{color:var(--magenta);animation:g1 3s infinite;clip-path:polygon(0 0,100% 0,100% 45%,0 45%)}
+  .glitch::after{color:var(--cyan);animation:g2 2.5s infinite;clip-path:polygon(0 55%,100% 55%,100% 100%,0 100%)}
+  @keyframes g1{0%,90%,100%{transform:translate(0)}92%{transform:translate(-3px,1px)}96%{transform:translate(3px,-1px)}}
+  @keyframes g2{0%,90%,100%{transform:translate(0)}93%{transform:translate(3px,-1px)}97%{transform:translate(-3px,1px)}}
+
+  /* 章节 */
+  section{margin-bottom:80px}
+  .section-title{
+    display:flex;align-items:center;gap:14px;font-size:14px;letter-spacing:6px;
+    color:var(--cyan);text-transform:uppercase;margin-bottom:24px;
+  }
+  .section-title::before{content:"";width:40px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+  .section-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--cyan),transparent)}
+
+  /* 双卡片对比 */
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  @media(max-width:780px){.duo{grid-template-columns:1fr}}
+  .card{
+    position:relative;padding:34px 30px;border-radius:18px;
+    background:var(--panel);backdrop-filter:blur(10px);
+    border:1px solid var(--border);overflow:hidden;
+    transition:transform .4s, box-shadow .4s;
+  }
+  .card:hover{transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,240,255,.18)}
+  .card::before{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(135deg,transparent 60%,rgba(0,240,255,.08));
+    pointer-events:none;
+  }
+  .card.codex::before{background:linear-gradient(135deg,transparent 60%,rgba(255,43,214,.1))}
+  .card .avatar{
+    width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-size:30px;margin-bottom:18px;
+    background:radial-gradient(circle at 30% 30%, rgba(0,240,255,.5), rgba(0,240,255,.05));
+    border:1px solid var(--border);box-shadow:0 0 30px rgba(0,240,255,.3);
+  }
+  .card.codex .avatar{
+    background:radial-gradient(circle at 30% 30%, rgba(255,43,214,.5), rgba(255,43,214,.05));
+    border:1px solid rgba(255,43,214,.3);box-shadow:0 0 30px rgba(255,43,214,.3);
+  }
+  .card h2{font-size:26px;margin-bottom:6px;letter-spacing:1px}
+  .card .sub{color:var(--dim);font-size:13px;margin-bottom:22px;letter-spacing:1px}
+  .card ul{list-style:none}
+  .card li{
+    padding:10px 0 10px 24px;position:relative;font-size:14.5px;border-bottom:1px dashed rgba(0,240,255,.1);
+  }
+  .card li::before{
+    content:"▸";position:absolute;left:0;color:var(--cyan);
+  }
+  .card.codex li::before{color:var(--magenta)}
+  .card li:last-child{border-bottom:none}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:4px;margin-right:6px;
+    background:rgba(0,240,255,.12);color:var(--cyan)}
+  .card.codex .tag{background:rgba(255,43,214,.12);color:var(--magenta)}
+
+  /* 时间线 */
+  .timeline{position:relative;padding-left:30px;border-left:1px solid var(--border)}
+  .tl-item{position:relative;padding:18px 0 18px 24px}
+  .tl-item::before{
+    content:"";position:absolute;left:-37px;top:24px;width:13px;height:13px;border-radius:50%;
+    background:var(--bg);border:2px solid var(--cyan);box-shadow:0 0 12px var(--cyan);
+  }
+  .tl-item .year{color:var(--gold);font-size:13px;letter-spacing:2px}
+  .tl-item h4{font-size:17px;margin:4px 0 6px;color:#fff}
+  .tl-item p{color:var(--dim);font-size:14px}
+
+  /* 特性网格 */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+  .feat{
+    padding:22px;border-radius:14px;background:var(--panel);border:1px solid var(--border);
+    transition:.3s;
+  }
+  .feat:hover{border-color:var(--cyan);transform:scale(1.03)}
+  .feat .ic{font-size:28px;margin-bottom:10px}
+  .feat h4{color:#fff;font-size:16px;margin-bottom:6px}
+  .feat p{font-size:13.5px;color:var(--dim)}
+
+  /* 终端 */
+  .terminal{
+    margin-top:14px;background:#02030a;border:1px solid var(--border);border-radius:12px;
+    padding:18px 20px;font-family:"JetBrains Mono","Consolas",monospace;font-size:13px;
+    box-shadow:inset 0 0 40px rgba(0,240,255,.05);
+  }
+  .terminal .top{display:flex;gap:6px;margin-bottom:14px}
+  .terminal .dot{width:11px;height:11px;border-radius:50%}
+  .terminal .r{background:#ff5f56}.terminal .y{background:#ffbd2e}.terminal .g{background:#27c93f}
+  .terminal .line{color:var(--dim);min-height:18px}
+  .terminal .prompt{color:var(--cyan)}
+  .terminal .out{color:var(--text)}
+  .terminal .ok{color:#27c93f}
+  .terminal .warn{color:var(--gold)}
+  .cursor{display:inline-block;width:8px;height:15px;background:var(--cyan);animation:blink 1s steps(2) infinite;vertical-align:middle}
+  @keyframes blink{50%{opacity:0}}
+
+  footer{
+    text-align:center;padding:40px 0;color:var(--dim);font-size:12px;letter-spacing:2px;
+    border-top:1px solid var(--border);margin-top:60px;
+  }
+  .marquee{
+    overflow:hidden;white-space:nowrap;border:1px solid var(--border);border-radius:8px;
+    padding:10px 0;margin:30px 0;background:rgba(0,240,255,.03);
+  }
+  .marquee span{display:inline-block;padding-left:100%;animation:scroll 22s linear infinite;color:var(--cyan);font-size:13px;letter-spacing:3px}
+  @keyframes scroll{to{transform:translateX(-100%)}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="scan"></div>
+
+<div class="wrap">
+
+  <header>
+    <span class="badge">星际纪元 · AI 编程档案 No.0427</span>
+    <h1 class="glitch" data-text="AI 编程双子星">AI 编程双子星</h1>
+    <p>在银河算力网络深处，两颗来自不同母星系的智能体正在重塑程序员的宇宙。它们一个诞生于 Anthropic 星云，另一个源自 OpenAI 恒星团——它们共同照亮了 21 世纪代码文明的边境线。</p>
+  </header>
+
+  <div class="marquee"><span>◆ CLAUDE CODE ◆ AGENTIC CODING ◆ TERMINAL NATIVE ◆ CODEX ◆ OPENAI O-SERIES ◆ CLOUD EXECUTION ◆ 双星共辉 ◆ 代码即文明 ◆</span></div>
+
+  <!-- 双星对比 -->
+  <section>
+    <div class="section-title">第一章 · 双星档案</div>
+    <div class="duo">
+
+      <!-- Claude Code -->
+      <div class="card">
+        <div class="avatar">◈</div>
+        <h2>CLAUDE CODE</h2>
+        <div class="sub">Anthropic 星云 · 终端原生智能体</div>
+        <ul>
+          <li><span class="tag">母星</span>Anthropic 联合体，由前 OpenAI 研究员 Dario Amodei 与 Daniela Amodei 于 2021 年建立</li>
+          <li><span class="tag">核心</span>基于 Claude 3.5 / 3.7 / 4 Sonnet 与 Opus 模型，强调"宪法 AI"安全框架</li>
+          <li><span class="tag">形态</span>运行于开发者终端的命令行智能体，原生集成 Bash、文件系统、Git</li>
+          <li><span class="tag">能力</span>自主规划任务、读写代码、运行测试、修复错误、提交版本</li>
+          <li><span class="tag">武器</span>MCP（Model Context Protocol）协议——可连接任意外部工具与数据源</li>
+          <li><span class="tag">特长</span>长上下文（20 万 Token 起）、推理深度高、代码风格克制严谨</li>
+        </ul>
+      </div>
+
+      <!-- Codex -->
+      <div class="card codex">
+        <div class="avatar">⬡</div>
+        <h2>CODEX</h2>
+        <div class="sub">OpenAI 恒星团 · 云端执行体</div>
+        <ul>
+          <li><span class="tag">母星</span>OpenAI 实验室，由 Sam Altman 领航，Codex 名号承袭自 2021 年初代代码模型</li>
+          <li><span class="tag">核心</span>基于 codex-1（o3 推理系列微调）与 GPT 系列模型，专为软件工程优化</li>
+          <li><span class="tag">形态</span>云端隔离沙盒中并行执行多任务，每个任务独立容器、独立环境</li>
+          <li><span class="tag">能力</span>远程克隆仓库、安装依赖、运行测试、生成 Pull Request</li>
+          <li><span class="tag">武器</span>多智能体并行——可同时处理多个 Issue，互不干扰</li>
+          <li><span class="tag">特长</span>云端算力充沛、并行吞吐高、擅长大规模重构与长任务</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 时间线 -->
+  <section>
+    <div class="section-title">第二章 · 进化年表</div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="year">2021 · 创世</div>
+        <h4>双星初现</h4>
+        <p>OpenAI 发布初代 Codex（基于 GPT-3 微调），GitHub Copilot 在其内核上诞生；同年，Dario Amodei 率队出走，创立 Anthropic，立志打造"安全优先"的 AI。</p>
+      </div>
+      <div class="tl-item">
+        <div class="year">2023 · 觉醒</div>
+        <h4>Claude 登场</h4>
+        <p>Anthropic 推出 Claude 1 / 2，以 10 万 Token 上下文震撼星图。同年 GPT-4 横空出世，OpenAI 恒星团实力跃升。</p>
+      </div>
+      <div class="tl-item">
+        <div class="year">2024 · 演化</div>
+        <h4>Claude 3.5 Sonnet 时刻</h4>
+        <p>Claude 3.5 Sonnet 以惊人编程能力席卷开发者星域。年末，Anthropic 推出 Claude Code 命令行工具内测，开启"终端原生智能体"纪元。</p>
+      </div>
+      <div class="tl-item">
+        <div class="year">2025 · 双星齐辉</div>
+        <h4>CodeX 重生 与 Claude Code 全面公测</h4>
+        <p>OpenAI 以 codex-1（o3 推理核心）重启 Codex 品牌，作为云端编程智能体上线；Anthropic 同步开放 Claude Code 公测，并发布 Claude 4 Opus / Sonnet。两大智能体在星际开发者终端中正面相遇。</p>
+      </div>
+      <div class="tl-item">
+        <div class="year">2026 · 协作纪元</div>
+        <h4>多智能体协同</h4>
+        <p>MCP 协议成为星际标准，Claude Code 与 Codex 通过上下文协议实现互操作；开发者可同时召唤双星，让本地终端智能体与云端并行智能体协同作业。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 能力矩阵 -->
+  <section>
+    <div class="section-title">第三章 · 能力矩阵</div>
+    <div class="grid">
+      <div class="feat"><div class="ic">🧠</div><h4>深度推理</h4><p>双星皆搭载思维链推理核心，可分解复杂需求、规划多步骤任务、自我验证结果。</p></div>
+      <div class="feat"><div class="ic">⚡</div><h4>并行执行</h4><p>Codex 在云端隔离沙盒中并行处理多任务；Claude Code 通过子智能体（subagent）在本地并行探索代码库。</p></div>
+      <div class="feat"><div class="ic">🔌</div><h4>MCP 协议</h4><p>Anthropic 主导的开放协议，让模型连接数据库、API、设计稿、文档——AI 编程的"通用接口"。</p></div>
+      <div class="feat"><div class="ic">🛡️</div><h4>安全宪法</h4><p>Claude 系列以 Constitutional AI 著称；Codex 沙盒隔离 + 权限白名单，双保险防止越权操作。</p></div>
+      <div class="feat"><div class="ic">🌐</div><h4>全栈覆盖</h4><p>前端、后端、移动端、DevOps、数据科学——通晓数十种语言与框架，星际通用。</p></div>
+      <div class="feat"><div class="ic">🔄</div><h4>自我迭代</h4><p>可读写自身配置、运行测试、修复 Lint、提交 PR——形成"写-测-改"闭环。</p></div>
+      <div class="feat"><div class="ic">📡</div><h4>上下文记忆</h4><p>Claude 长上下文窗口记忆整仓代码；Codex 云端持久化任务历史，跨会话延续。</p></div>
+      <div class="feat"><div class="ic">🚀</div><h4>自主部署</h4><p>从代码生成到云端部署一条龙，连接 EdgeOne、CloudBase 等星际港口。</p></div>
+    </div>
+  </section>
+
+  <!-- 终端演示 -->
+  <section>
+    <div class="section-title">第四章 · 终端实况</div>
+    <div class="terminal">
+      <div class="top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div class="line"><span class="prompt">user@starship</span>:<span class="out">~/galaxy-project$</span> claude</div>
+      <div class="line"><span class="ok">✓</span> Claude Code v2.0 已连接 · 模型 claude-sonnet-4</div>
+      <div class="line"><span class="out">> 帮我重构认证模块并添加单元测试</span></div>
+      <div class="line"><span class="warn">⟳</span> 分析代码库... 读取 47 个文件 · 规划 6 步任务</div>
+      <div class="line"><span class="ok">✓</span> 重构 auth/jwt.ts · 抽取 TokenValidator</div>
+      <div class="line"><span class="ok">✓</span> 新增 12 个测试用例 · 全部通过</div>
+      <div class="line"><span class="ok">✓</span> git commit · 1 file changed, 234 insertions(+)</div>
+      <div class="line"><span class="prompt">user@starship</span>:<span class="out">~/galaxy-project$</span> codex "优化数据库索引"</div>
+      <div class="line"><span class="ok">✓</span> Codex 云端沙盒已启动 · 任务 #a7f3 并行执行中</div>
+      <div class="line"><span class="warn">⟳</span> 远程克隆 → 分析查询计划 → 生成迁移脚本</div>
+      <div class="line"><span class="ok">✓</span> PR #128 已创建 · 等待人类审核</div>
+      <div class="line"><span class="prompt">user@starship</span>:<span class="out">~/galaxy-project$</span> <span class="cursor"></span></div>
+    </div>
+  </section>
+
+  <!-- 哲学 -->
+  <section>
+    <div class="section-title">第五章 · 星际哲学</div>
+    <div class="duo">
+      <div class="card">
+        <h2 style="font-size:20px;margin-bottom:14px">Claude Code 的信条</h2>
+        <p style="font-size:14.5px;color:var(--text)">
+          "安全、诚实、有用"——Anthropic 的宪法 AI 让 Claude 在每一次代码生成前都经过价值对齐校验。它相信工具应服务于人类意图，而非替代人类判断。在终端里，它是开发者最克制的副驾驶：会质疑模糊需求，会拒绝危险操作，会在提交前请示确认。
+        </p>
+      </div>
+      <div class="card codex">
+        <h2 style="font-size:20px;margin-bottom:14px">Codex 的信条</h2>
+        <p style="font-size:14.5px;color:var(--text)">
+          "规模、并行、速度"——OpenAI 崇尚用算力撬开智能的边界。Codex 在云端沙盒中无惧试错，可同时裂变出数十个并行任务，让"一次提交一个 PR"升级为"一次提交一个 PR 矩阵"。它相信：当代码执行足够廉价，创造力便不再受限。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    ⌬ 星际纪元档案 · 由星际通讯协议 MCP 加密传输 ⌬<br>
+    CLAUDE CODE × CODEX · 双星共辉 · 代码即文明
+  </footer>
+
+</div>
+
+<script>
+// 星空背景
+const c=document.getElementById('stars'),x=c.getContext('2d');
+let w,h,stars=[];
+function resize(){w=c.width=innerWidth;h=c.height=innerHeight;stars=Array.from({length:Math.min(220,Math.floor(w*h/8000))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+.2,s:Math.random()*.5+.1,a:Math.random()}));}
+resize();addEventListener('resize',resize);
+function loop(){
+  x.clearRect(0,0,w,h);
+  for(const s of stars){
+    s.a+=s.s*.02;s.y+=s.s*.3;
+    if(s.y>h){s.y=0;s.x=Math.random()*w}
+    const op=.4+Math.sin(s.a)*.4;
+    x.beginPath();x.arc(s.x,s.y,s.r,0,7);
+    x.fillStyle=`rgba(180,220,255,${op})`;x.fill();
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
